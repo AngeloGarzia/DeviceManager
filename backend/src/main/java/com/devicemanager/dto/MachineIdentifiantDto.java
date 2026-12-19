@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Identifiant machine avec mot de passe en clair (API authentifiée).
+ * Identifiant machine. Le mot de passe n'est restitué en clair qu'au super-administrateur.
  * Constructeurs explicites requis avec {@code @Builder} pour Jackson.
  */
 @Data
@@ -17,7 +17,9 @@ public class MachineIdentifiantDto {
     private Long id;
     private String typeCompte;
     private String identifiant;
-    /** Mot de passe restitué en clair. */
+    /** Mot de passe en clair, uniquement pour un super-administrateur. */
     private String motDePasse;
+    /** Indique qu'un mot de passe chiffré est enregistré, sans le révéler. */
+    private Boolean motDePasseDefini;
     private String commentaire;
 }

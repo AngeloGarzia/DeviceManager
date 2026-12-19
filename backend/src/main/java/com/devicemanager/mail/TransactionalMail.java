@@ -3,6 +3,7 @@ package com.devicemanager.mail;
 import com.devicemanager.dto.MailTestResponse;
 import com.devicemanager.mail.templates.OrderRequestAdminEmail;
 import com.devicemanager.mail.templates.OrderRequestSfmEmail;
+import com.devicemanager.mail.templates.ParcPublicShareEmail;
 import com.devicemanager.mail.templates.PasswordResetEmail;
 import com.devicemanager.mail.templates.PasswordWelcomeEmail;
 import com.devicemanager.mail.templates.SmtpTestEmail;
@@ -120,6 +121,22 @@ public class TransactionalMail {
         EmailSendResult result = emailService.send(to, email.subject(), email.text(), email.html());
         if (!result.ok()) {
             log.warn("E-mail SFM non envoyé à {} (demande {}): {}", to, context.orderId(), result.error());
+        }
+        return result;
+    }
+
+    /**
+     * Envoie le lien de consultation lecture seule d'un parc informatique.
+     *
+     * @param to destinataire externe
+     * @param context casino, parc et URL
+     * @return résultat SMTP, y compris le mode simulé
+     */
+    public EmailSendResult sendParcPublicShare(String to, ParcPublicShareEmail.Context context) {
+        RenderedEmail email = ParcPublicShareEmail.render(context);
+        EmailSendResult result = emailService.send(to, email.subject(), email.text(), email.html());
+        if (!result.ok()) {
+            log.warn("E-mail de consultation du parc non envoyé à {}: {}", to, result.error());
         }
         return result;
     }

@@ -5,6 +5,8 @@ import { environment } from '../../environments/environment';
 import {
   ParcInformatiqueRequest,
   ParcInformatiqueSummary,
+  ParcPublicShare,
+  ParcPublicShareSendResponse,
   ParcSection
 } from '../models/models';
 
@@ -35,5 +37,17 @@ export class ParcInformatiqueService {
 
   deleteSection(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/sections/${id}`);
+  }
+
+  listShares(): Observable<ParcPublicShare[]> {
+    return this.http.get<ParcPublicShare[]>(`${this.base}/shares`);
+  }
+
+  sendShare(email: string): Observable<ParcPublicShareSendResponse> {
+    return this.http.post<ParcPublicShareSendResponse>(`${this.base}/shares`, { email });
+  }
+
+  revokeShare(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/shares/${id}`);
   }
 }

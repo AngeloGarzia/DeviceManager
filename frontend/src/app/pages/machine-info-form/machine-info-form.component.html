@@ -5,7 +5,7 @@
   <header class="flex flex-wrap items-start justify-between gap-3">
     <div>
       <h1 class="page-title">{{ isEdit ? 'Modifier la machine' : 'Nouvelle machine' }}</h1>
-      <p class="page-subtitle">Informations système Windows, section et mots de passe en clair</p>
+      <p class="page-subtitle">Informations système Windows, section et identifiants</p>
     </div>
     <button mat-flat-button color="primary" type="button" [disabled]="saving() || loading()" (click)="submit()">
       Enregistrer
@@ -330,7 +330,11 @@
               <mat-icon>add</mat-icon> Ajouter
             </button>
           </div>
-          <p class="m-0 text-sm text-ink-soft">Les mots de passe sont affichés en clair pour les utilisateurs connectés.</p>
+          @if (auth.isSuperAdmin()) {
+            <p class="m-0 text-sm text-ink-soft">Les mots de passe sont chiffrés en base et visibles uniquement par le super-administrateur.</p>
+          } @else {
+            <p class="m-0 text-sm text-ink-soft">Les mots de passe sont chiffrés et réservés au super-administrateur.</p>
+          }
           <div formArrayName="identifiants" class="grid gap-3">
             @for (ctrl of identifiants.controls; track $index; let i = $index) {
               <div class="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2" [formGroupName]="i">
@@ -346,10 +350,12 @@
                   <mat-label>Identifiant</mat-label>
                   <input matInput formControlName="identifiant" />
                 </mat-form-field>
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>Mot de passe</mat-label>
-                  <input matInput formControlName="motDePasse" autocomplete="off" />
-                </mat-form-field>
+                @if (auth.isSuperAdmin()) {
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Mot de passe</mat-label>
+                    <input matInput formControlName="motDePasse" autocomplete="off" />
+                  </mat-form-field>
+                }
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Commentaire</mat-label>
                   <input matInput formControlName="commentaire" />

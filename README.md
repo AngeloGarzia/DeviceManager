@@ -22,7 +22,7 @@ DeviceManager/
 └── docker-compose.yml
 ```
 
-Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V46**).
+Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V47**).
 
 ---
 
@@ -62,7 +62,7 @@ Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V46**).
 ## Concepts métier
 
 ### Parc informatique
-Chaque casino a **un seul** parc, parallèle à ses ateliers (nom, coordonnées, responsables, activation). Le parc peut être découpé en **sections** (restaurant, bureau…). Une **machine** appartient à un seul parc, éventuellement à une section. Les fiches reprennent les **informations système Windows** et les **mots de passe en clair** à l’écran pour les comptes authentifiés (stockage chiffré en base). Accès : menu **Parc**.
+Chaque casino a **un seul** parc, parallèle à ses ateliers (nom, coordonnées, responsables, activation). Le parc peut être découpé en **sections** (restaurant, bureau…). Une **machine** appartient à un seul parc, éventuellement à une section. Les fiches reprennent les **informations système Windows**. Les mots de passe des machines sont **chiffrés en base** et ne sont visibles et modifiables que par le **super-administrateur**. Un administrateur peut envoyer par e-mail un **lien de consultation lecture seule** de tout le parc à une personne extérieure ; ce lien n’affiche pas les mots de passe et peut être révoqué. Accès : menu **Parc**.
 
 ### Bon d’intervention
 Consommation de **pièces détachées** (décrémente le stock). Créé via **Utiliser une pièce détachée**. Numérotation : `BI-{atelier}-{année}-#####`. MAS optionnelle ; option **Associer à la FIT** (+ signatures).

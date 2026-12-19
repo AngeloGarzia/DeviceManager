@@ -15,6 +15,7 @@ import {
   AtelierResponsable,
   MachineInformatique,
   ParcInformatiqueSummary,
+  ParcPublicShare,
   ParcSection
 } from '../../models/models';
 import { ParcInformatiqueService } from '../../services/parc-informatique.service';
@@ -60,9 +61,14 @@ export class ParcInformatiqueComponent implements OnInit {
   readonly success = signal<string | null>(null);
   readonly editingParc = signal(false);
   readonly deleteSectionTarget = signal<ParcSection | null>(null);
+  readonly shares = signal<ParcPublicShare[]>([]);
+  readonly shareSending = signal(false);
+  readonly revokeShareTarget = signal<ParcPublicShare | null>(null);
+  readonly lastShareUrl = signal<string | null>(null);
   readonly statutLabel = machineStatutLabel;
 
   query = '';
+  shareEmail = '';
   sectionFilter: number | null = null;
   newSectionNom = '';
   renameSectionId: number | null = null;
@@ -83,7 +89,64 @@ export class ParcInformatiqueComponent implements OnInit {
         next: (list) => this.users.set(list),
         error: () => this.users.set([])
       });
+      this.loadShares();
     }
+  }
+
+  loadShares(): void {
+    this.parcService.listShares().subscribe({
+      next: (shares) => this.shares.set(shares),
+      error: () => this.shares.set([])
+    });
+  }
+
+  sendShare(): void {
+    const email = this.shareEmail.trim();
+    if (!email || this.shareSending()) {
+      return;
+    }
+    this.shareSending.set(true);
+    this.error.set(null);
+    this.parcService.sendShare(email).subscribe({
+      next: (result) => {
+        this.shareSending.set(false);
+        this.shareEmail = '';
+        const localUrl = `${window.location.origin}${result.publicPath}`;
+        this.lastShareUrl.set(localUrl);
+        this.success.set(result.message);
+        this.loadShares();
+      },
+      error: (err) => {
+        this.shareSending.set(false);
+        this.error.set(apiErrorMessage(err, 'Envoi du lien impossible.'));
+      }
+    });
+  }
+
+  copyShareUrl(): void {
+    const url = this.lastShareUrl();
+    if (!url || !navigator.clipboard) {
+      return;
+    }
+    void navigator.clipboard.writeText(url).then(() => this.success.set('Lien copié.'));
+  }
+
+  confirmRevokeShare(): void {
+    const share = this.revokeShareTarget();
+    if (!share) {
+      return;
+    }
+    this.parcService.revokeShare(share.id).subscribe({
+      next: () => {
+        this.revokeShareTarget.set(null);
+        this.success.set('Lien de consultation révoqué.');
+        this.loadShares();
+      },
+      error: (err) => {
+        this.revokeShareTarget.set(null);
+        this.error.set(apiErrorMessage(err, 'Révocation du lien impossible.'));
+      }
+    });
   }
 
   reload(): void {

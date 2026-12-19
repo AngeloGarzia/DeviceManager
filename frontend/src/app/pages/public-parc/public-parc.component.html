@@ -1,0 +1,79 @@
+<section class="public-shell">
+  <header class="public-shell__header">
+    <div class="public-shell__brand">DeviceManager</div>
+    <p class="public-shell__hint">Consultation du parc informatique — lecture seule</p>
+  </header>
+
+  @if (loading()) {
+    <div class="flex justify-center py-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (error()) {
+    <p class="public-shell__error">{{ error() }}</p>
+  } @else {
+    @if (data(); as view) {
+    <header class="public-shell__title-block">
+      <h1 class="public-shell__title">{{ view.parc.nom }}</h1>
+      <p class="public-shell__subtitle">{{ view.parc.casinoNom }} · {{ view.machines.length }} machine{{ view.machines.length > 1 ? 's' : '' }}</p>
+    </header>
+
+    <dl class="public-parc-meta">
+      <div>
+        <dt>Adresse</dt>
+        <dd>
+          {{ view.parc.coordonnees?.adresse?.ligne1 || '—' }}
+          @if (view.parc.coordonnees?.adresse?.ville) {
+            · {{ view.parc.coordonnees?.adresse?.codePostal }} {{ view.parc.coordonnees?.adresse?.ville }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Sections</dt>
+        <dd>{{ view.parc.sections?.length || 0 }}</dd>
+      </div>
+    </dl>
+
+    <div class="public-parc-filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Rechercher</mat-label>
+        <input matInput [(ngModel)]="query" placeholder="Nom, série, OS…" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Section</mat-label>
+        <mat-select [(ngModel)]="sectionFilter">
+          <mat-option [value]="null">Toutes</mat-option>
+          @for (section of view.parc.sections || []; track section.id) {
+            <mat-option [value]="section.id">{{ section.nom }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (visibleMachines().length === 0) {
+      <p class="public-shell__empty">Aucune machine à afficher.</p>
+    } @else {
+      <ul class="public-machine-list">
+        @for (machine of visibleMachines(); track machine.id) {
+          <li>
+            <a class="public-machine-card" [routerLink]="['/public/parc', token(), 'machines', machine.id]">
+              <div class="min-w-0 flex-1">
+                <div class="public-machine-card__label">{{ machine.nom }}</div>
+                <p class="public-machine-card__desc">
+                  {{ machine.fabricant || '—' }} {{ machine.modele || '' }}
+                  @if (machine.sectionNom) {
+                    · {{ machine.sectionNom }}
+                  }
+                  @if (machine.osNom) {
+                    · {{ machine.osNom }}
+                  }
+                </p>
+              </div>
+              <span class="public-machine-card__status">{{ statutLabel(machine.statut) }}</span>
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    }
+  }
+</section>

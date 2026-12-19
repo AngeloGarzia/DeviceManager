@@ -942,6 +942,7 @@ export interface MachineIdentifiant {
   typeCompte: MachineTypeCompte | string;
   identifiant?: string;
   motDePasse?: string;
+  motDePasseDefini?: boolean;
   commentaire?: string;
 }
 
@@ -1026,5 +1027,26 @@ export interface MachineInformatiqueRequest {
   statut?: string;
   notes?: string;
   identifiants?: MachineIdentifiant[];
+}
+
+export interface ParcPublicShare {
+  id: number;
+  email: string;
+  createdAt?: string;
+  lastSentAt?: string;
+}
+
+export interface ParcPublicShareSendResponse {
+  share: ParcPublicShare;
+  publicPath: string;
+  publicUrl?: string;
+  mailSent: boolean;
+  simulated: boolean;
+  message: string;
+}
+
+export interface PublicParc {
+  parc: ParcInformatiqueSummary;
+  machines: MachineInformatique[];
 }
 

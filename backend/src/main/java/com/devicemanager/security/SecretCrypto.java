@@ -15,7 +15,7 @@ import java.util.Base64;
 
 /**
  * Chiffrement AES-GCM des secrets récupérables (mots de passe machines).
- * Les valeurs sont stockées chiffrées et restituées en clair aux utilisateurs autorisés.
+ * Les valeurs sont stockées chiffrées et restituées en clair au seul super-administrateur.
  */
 @Component
 public class SecretCrypto {

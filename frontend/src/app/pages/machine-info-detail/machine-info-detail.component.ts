@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MachineInformatique } from '../../models/models';
+import { AuthService } from '../../services/auth.service';
 import { MachineInformatiqueService } from '../../services/machine-informatique.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
 import { apiErrorMessage } from '../../shared/api-error';
@@ -30,6 +31,7 @@ export class MachineInfoDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly machines = inject(MachineInformatiqueService);
+  readonly auth = inject(AuthService);
 
   readonly item = signal<MachineInformatique | null>(null);
   readonly loading = signal(false);

@@ -5,7 +5,7 @@ import lombok.*;
 
 /**
  * Compte / secret associé à une machine (session Windows, admin local, BIOS, BitLocker…).
- * Le mot de passe est stocké chiffré et exposé en clair via l'API.
+ * Le mot de passe est stocké chiffré et n'est restitué qu'au super-administrateur.
  */
 @Entity
 @Table(name = "machine_identifiant")

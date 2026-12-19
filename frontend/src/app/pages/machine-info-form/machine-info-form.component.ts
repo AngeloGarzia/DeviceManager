@@ -61,7 +61,7 @@ export class MachineInfoFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly machines = inject(MachineInformatiqueService);
   private readonly parcs = inject(ParcInformatiqueService);
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
 
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -266,7 +266,8 @@ export class MachineInfoFormComponent implements OnInit {
 
   addIdentifiant(): void {
     this.identifiants.push(
-      this.fb.nonNullable.group({
+      this.fb.group({
+        id: [null as number | null],
         typeCompte: ['SESSION_WINDOWS'],
         identifiant: [''],
         motDePasse: [''],
@@ -346,9 +347,10 @@ export class MachineInfoFormComponent implements OnInit {
     for (const row of machine.identifiants || []) {
       this.identifiants.push(
         this.fb.nonNullable.group({
+          id: [row.id ?? null],
           typeCompte: [row.typeCompte || 'AUTRE'],
           identifiant: [row.identifiant || ''],
-          motDePasse: [row.motDePasse || ''],
+          motDePasse: [this.auth.isSuperAdmin() ? row.motDePasse || '' : ''],
           commentaire: [row.commentaire || '']
         })
       );
@@ -397,7 +399,13 @@ export class MachineInfoFormComponent implements OnInit {
       antivirus: v.antivirus,
       statut: v.statut,
       notes: v.notes,
-      identifiants: v.identifiants as MachineIdentifiant[]
+      identifiants: (v.identifiants as MachineIdentifiant[]).map((row) => ({
+        id: row.id,
+        typeCompte: row.typeCompte,
+        identifiant: row.identifiant,
+        motDePasse: this.auth.isSuperAdmin() ? row.motDePasse : undefined,
+        commentaire: row.commentaire
+      }))
     };
   }
 }

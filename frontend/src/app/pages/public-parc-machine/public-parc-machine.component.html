@@ -1,0 +1,107 @@
+<section class="public-shell">
+  <header class="public-shell__header">
+    <div class="public-shell__brand">DeviceManager</div>
+    <p class="public-shell__hint">Fiche machine — lecture seule</p>
+  </header>
+
+  <a mat-button [routerLink]="['/public/parc', token()]">
+    <mat-icon>arrow_back</mat-icon> Retour au parc
+  </a>
+
+  @if (loading()) {
+    <div class="flex justify-center py-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (error()) {
+    <p class="public-shell__error">{{ error() }}</p>
+  } @else {
+    @if (item(); as m) {
+    <header class="public-shell__title-block">
+      <h1 class="public-shell__title">{{ m.nom }}</h1>
+      <p class="public-shell__subtitle">{{ statutLabel(m.statut) }}</p>
+    </header>
+
+    <mat-card class="!mt-4 !rounded-xl">
+      <mat-card-content class="!pt-5">
+        <h2 class="mt-0 mb-3 text-base font-semibold">Identification</h2>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Section</dt><dd class="mt-1 m-0">{{ value(m.sectionNom) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Nom de l’appareil</dt><dd class="mt-1 m-0">{{ value(m.nomAppareil) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Fabricant</dt><dd class="mt-1 m-0">{{ value(m.fabricant) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Modèle</dt><dd class="mt-1 m-0">{{ value(m.modele) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Numéro de série</dt><dd class="mt-1 m-0">{{ value(m.numeroSerie) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Type de système</dt><dd class="mt-1 m-0">{{ value(m.typeSysteme) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Stylet / tactile</dt><dd class="mt-1 m-0">{{ value(m.styletTactile) }}</dd></div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="!mt-4 !rounded-xl">
+      <mat-card-content class="!pt-5">
+        <h2 class="mt-0 mb-3 text-base font-semibold">Système d’exploitation</h2>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Nom</dt><dd class="mt-1 m-0">{{ value(m.osNom) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Version</dt><dd class="mt-1 m-0">{{ value(m.osVersion) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Édition</dt><dd class="mt-1 m-0">{{ value(m.osEdition) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Build</dt><dd class="mt-1 m-0">{{ value(m.osBuild) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Architecture</dt><dd class="mt-1 m-0">{{ value(m.osArchitecture) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Date d’installation</dt><dd class="mt-1 m-0">{{ value(m.dateInstallationOs) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">ID de produit</dt><dd class="mt-1 m-0">{{ value(m.productId) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Propriétaire</dt><dd class="mt-1 m-0">{{ value(m.proprietaireEnregistre) }}</dd></div>
+          <div class="sm:col-span-2"><dt class="text-xs uppercase tracking-wide text-ink-faint">Organisation</dt><dd class="mt-1 m-0">{{ value(m.organisationEnregistree) }}</dd></div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="!mt-4 !rounded-xl">
+      <mat-card-content class="!pt-5">
+        <h2 class="mt-0 mb-3 text-base font-semibold">Matériel</h2>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2"><dt class="text-xs uppercase tracking-wide text-ink-faint">Processeur</dt><dd class="mt-1 m-0">{{ value(m.processeur) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">RAM installée</dt><dd class="mt-1 m-0">{{ value(m.ramInstallee) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">RAM utilisable</dt><dd class="mt-1 m-0">{{ value(m.ramUtilisable) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Carte mère</dt><dd class="mt-1 m-0">{{ value(m.carteMereFabricant) }} {{ value(m.carteMereProduit) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">BIOS</dt><dd class="mt-1 m-0">{{ value(m.biosVersion) }} · {{ value(m.biosDate) }} · {{ value(m.biosMode) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Carte graphique</dt><dd class="mt-1 m-0">{{ value(m.gpu) }}</dd></div>
+          <div class="sm:col-span-2"><dt class="text-xs uppercase tracking-wide text-ink-faint">Disques</dt><dd class="mt-1 m-0 whitespace-pre-wrap">{{ value(m.disques) }}</dd></div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="!mt-4 !rounded-xl">
+      <mat-card-content class="!pt-5">
+        <h2 class="mt-0 mb-3 text-base font-semibold">Réseau, sécurité et notes</h2>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Domaine / groupe</dt><dd class="mt-1 m-0">{{ value(m.domaineGroupe) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Utilisateur principal</dt><dd class="mt-1 m-0">{{ value(m.utilisateurPrincipal) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">MAC</dt><dd class="mt-1 m-0">{{ value(m.adressesMac) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">IP</dt><dd class="mt-1 m-0">{{ value(m.adressesIp) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Secure Boot</dt><dd class="mt-1 m-0">{{ value(m.secureBoot) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">BitLocker</dt><dd class="mt-1 m-0">{{ value(m.bitlocker) }}</dd></div>
+          <div><dt class="text-xs uppercase tracking-wide text-ink-faint">Antivirus</dt><dd class="mt-1 m-0">{{ value(m.antivirus) }}</dd></div>
+          <div class="sm:col-span-2"><dt class="text-xs uppercase tracking-wide text-ink-faint">Notes</dt><dd class="mt-1 m-0 whitespace-pre-wrap">{{ value(m.notes) }}</dd></div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="!mt-4 !rounded-xl">
+      <mat-card-content class="!pt-5">
+        <h2 class="mt-0 mb-3 text-base font-semibold">Identifiants</h2>
+        @if (!m.identifiants?.length) {
+          <p class="m-0 text-sm text-ink-soft">Aucun identifiant enregistré.</p>
+        } @else {
+          <div class="grid gap-3">
+            @for (row of m.identifiants; track $index) {
+              <div class="rounded-lg border border-line p-3">
+                <p class="m-0 text-sm font-medium">{{ typeCompteLabel(row.typeCompte) }}</p>
+                <p class="mt-1 mb-0 text-sm">Identifiant : {{ value(row.identifiant) }}</p>
+                @if (row.commentaire) {
+                  <p class="mt-1 mb-0 text-xs text-ink-soft">{{ row.commentaire }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+    }
+  }
+</section>

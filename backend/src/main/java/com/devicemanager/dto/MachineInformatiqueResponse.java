@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Machine du parc avec attributs Windows et identifiants en clair.
+ * Machine du parc avec attributs Windows. Les mots de passe restent réservés au super-administrateur.
  */
 @Data
 @Builder

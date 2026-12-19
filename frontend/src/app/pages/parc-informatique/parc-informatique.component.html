@@ -125,6 +125,44 @@
       </mat-card-content>
     </mat-card>
 
+    @if (auth.isAdmin()) {
+      <mat-card class="!rounded-xl !border !border-line !shadow-soft">
+        <mat-card-content class="!pt-5">
+          <h2 class="m-0 mb-2 text-base font-semibold">Accès lecture seule</h2>
+          <p class="mt-0 mb-3 text-sm text-ink-soft">
+            Envoyez un lien par e-mail à une personne extérieure. Elle pourra consulter tout le parc, sans le modifier et sans voir les mots de passe.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <mat-form-field appearance="outline" class="min-w-[12rem] flex-1" subscriptSizing="dynamic">
+              <mat-label>E-mail du destinataire</mat-label>
+              <input matInput type="email" [(ngModel)]="shareEmail" (keyup.enter)="sendShare()" placeholder="externe@exemple.fr" />
+            </mat-form-field>
+            <button mat-flat-button color="primary" type="button" [disabled]="shareSending()" (click)="sendShare()">
+              Envoyer le lien
+            </button>
+          </div>
+          @if (lastShareUrl(); as url) {
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <a class="break-all text-sm text-brand" [href]="url" target="_blank" rel="noopener">{{ url }}</a>
+              <button mat-stroked-button type="button" (click)="copyShareUrl()">Copier</button>
+            </div>
+          }
+          @if (shares().length) {
+            <ul class="mt-4 mb-0 grid list-none gap-2 p-0">
+              @for (share of shares(); track share.id) {
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2">
+                  <span class="text-sm">{{ share.email }}</span>
+                  <button mat-stroked-button color="warn" type="button" (click)="revokeShareTarget.set(share)">
+                    Révoquer
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
     <mat-card class="!rounded-xl !border !border-line !shadow-soft">
       <mat-card-content class="!pt-5">
         <h2 class="m-0 mb-3 text-base font-semibold">Sections</h2>
@@ -253,4 +291,15 @@
   confirmColor="warn"
   (confirmed)="confirmDeleteSection()"
   (dismissed)="deleteSectionTarget.set(null)"
+/>
+
+<app-confirm-dialog
+  [open]="revokeShareTarget() !== null"
+  title="Révoquer le lien"
+  [message]="'Révoquer l’accès de « ' + (revokeShareTarget()?.email || '') + ' » ?'"
+  confirmLabel="Révoquer"
+  cancelLabel="Annuler"
+  confirmColor="warn"
+  (confirmed)="confirmRevokeShare()"
+  (dismissed)="revokeShareTarget.set(null)"
 />

@@ -42,6 +42,18 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'public/parc/:token',
+    loadComponent: () =>
+      import('./pages/public-parc/public-parc.component').then((m) => m.PublicParcComponent)
+  },
+  {
+    path: 'public/parc/:token/machines/:id',
+    loadComponent: () =>
+      import('./pages/public-parc-machine/public-parc-machine.component').then(
+        (m) => m.PublicParcMachineComponent
+      )
+  },
+  {
     path: 'change-password',
     canActivate: [requirePasswordChangeGuard],
     loadComponent: () =>

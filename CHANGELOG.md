@@ -16,8 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Parc informatique par casino (sections, machines Windows, identifiants affichés en clair).
+- Parc informatique par casino (sections, machines Windows, identifiants).
+- Mots de passe des machines du parc chiffrés, visibles et modifiables uniquement par le super-administrateur.
 - Rapport d'activité quotidien, hebdomadaire ou mensuel, envoyé par e-mail aux comptes autorisés.
+- Lien e-mail de consultation lecture seule du parc informatique pour un destinataire extérieur.
 
 ### Security
 

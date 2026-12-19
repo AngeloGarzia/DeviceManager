@@ -96,7 +96,11 @@
               <div class="rounded-lg border border-line p-3">
                 <p class="m-0 text-sm font-medium">{{ typeCompteLabel(row.typeCompte) }}</p>
                 <p class="mt-1 mb-0 text-sm">Identifiant : {{ value(row.identifiant) }}</p>
-                <p class="mt-1 mb-0 text-sm">Mot de passe : <span class="font-mono">{{ value(row.motDePasse) }}</span></p>
+                @if (auth.isSuperAdmin()) {
+                  <p class="mt-1 mb-0 text-sm">Mot de passe : <span class="font-mono">{{ value(row.motDePasse) }}</span></p>
+                } @else if (row.motDePasseDefini) {
+                  <p class="mt-1 mb-0 text-sm text-ink-soft">Mot de passe enregistré, visible uniquement par le super-administrateur.</p>
+                }
                 @if (row.commentaire) {
                   <p class="mt-1 mb-0 text-xs text-ink-soft">{{ row.commentaire }}</p>
                 }

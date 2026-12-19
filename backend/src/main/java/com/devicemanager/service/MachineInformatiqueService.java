@@ -11,6 +11,7 @@ import com.devicemanager.entity.User;
 import com.devicemanager.repository.MachineInformatiqueRepository;
 import com.devicemanager.repository.ParcSectionRepository;
 import com.devicemanager.repository.UserRepository;
+import com.devicemanager.security.Roles;
 import com.devicemanager.security.SecretCrypto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,8 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -60,7 +63,7 @@ public class MachineInformatiqueService {
         return machineRepository.findAllByParcId(parc.getId()).stream()
                 .filter(m -> sectionId == null || (m.getSection() != null && sectionId.equals(m.getSection().getId())))
                 .filter(m -> needle.isEmpty() || matches(m, needle))
-                .map(this::toResponse)
+                .map(machine -> toResponse(machine, false))
                 .toList();
     }
 
@@ -73,7 +76,43 @@ public class MachineInformatiqueService {
      */
     @Transactional
     public MachineInformatiqueResponse get(String username, Long id) {
-        return toResponse(requireMachine(username, id));
+        User user = requireUser(username);
+        return toResponse(requireMachine(user, id), Roles.isSuperAdmin(user.getRole()));
+    }
+
+    /**
+     * Liste lecture seule des machines d'un parc, sans mot de passe.
+     *
+     * @param parc parc
+     * @param q filtre
+     * @param sectionId section optionnelle
+     * @return machines
+     */
+    @Transactional
+    public List<MachineInformatiqueResponse> listForParc(ParcInformatique parc, String q, Long sectionId) {
+        String needle = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        return machineRepository.findAllByParcId(parc.getId()).stream()
+                .filter(m -> sectionId == null || (m.getSection() != null && sectionId.equals(m.getSection().getId())))
+                .filter(m -> needle.isEmpty() || matches(m, needle))
+                .map(machine -> withoutSecrets(toResponse(machine, false)))
+                .toList();
+    }
+
+    /**
+     * Détail lecture seule d'une machine d'un parc, sans mot de passe.
+     *
+     * @param parc parc
+     * @param id machine
+     * @return machine
+     */
+    @Transactional
+    public MachineInformatiqueResponse getForParc(ParcInformatique parc, Long id) {
+        MachineInformatique machine = machineRepository.findByIdWithDetails(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Machine introuvable"));
+        if (machine.getParc() == null || !parc.getId().equals(machine.getParc().getId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Machine introuvable");
+        }
+        return withoutSecrets(toResponse(machine, false));
     }
 
     /**
@@ -93,11 +132,11 @@ public class MachineInformatiqueService {
         }
         MachineInformatique machine = new MachineInformatique();
         machine.setParc(parc);
-        apply(machine, request, nom);
+        apply(machine, request, nom, user);
         MachineInformatique saved = machineRepository.saveAndFlush(machine);
         log.info("Création en base — Machine informatique id={} nom={} parc={} par={}",
                 saved.getId(), saved.getNom(), parc.getId(), username);
-        return toResponse(saved);
+        return toResponse(saved, Roles.isSuperAdmin(user.getRole()));
     }
 
     /**
@@ -110,15 +149,16 @@ public class MachineInformatiqueService {
      */
     @Transactional
     public MachineInformatiqueResponse update(String username, Long id, MachineInformatiqueRequest request) {
-        MachineInformatique machine = requireMachine(username, id);
+        User user = requireUser(username);
+        MachineInformatique machine = requireMachine(user, id);
         String nom = normalizeNom(request.getNom());
         if (machineRepository.existsByParcIdAndNomIgnoreCaseAndIdNot(machine.getParc().getId(), nom, id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Une machine porte déjà ce nom dans ce parc.");
         }
-        apply(machine, request, nom);
+        apply(machine, request, nom, user);
         MachineInformatique saved = machineRepository.saveAndFlush(machine);
         log.info("Modification en base — Machine informatique id={} nom={} par={}", saved.getId(), saved.getNom(), username);
-        return toResponse(saved);
+        return toResponse(saved, Roles.isSuperAdmin(user.getRole()));
     }
 
     /**
@@ -129,12 +169,12 @@ public class MachineInformatiqueService {
      */
     @Transactional
     public void delete(String username, Long id) {
-        MachineInformatique machine = requireMachine(username, id);
+        MachineInformatique machine = requireMachine(requireUser(username), id);
         machineRepository.delete(machine);
         log.info("Suppression en base — Machine informatique id={} nom={} par={}", id, machine.getNom(), username);
     }
 
-    private void apply(MachineInformatique machine, MachineInformatiqueRequest request, String nom) {
+    private void apply(MachineInformatique machine, MachineInformatiqueRequest request, String nom, User user) {
         machine.setNom(nom);
         machine.setSection(resolveSection(machine.getParc(), request.getSectionId()));
         machine.setNomAppareil(trimToNull(request.getNomAppareil()));
@@ -171,10 +211,19 @@ public class MachineInformatiqueService {
         machine.setAntivirus(trimToNull(request.getAntivirus()));
         machine.setStatut(normalizeStatut(request.getStatut()));
         machine.setNotes(trimToNull(request.getNotes()));
-        replaceIdentifiants(machine, request.getIdentifiants());
+        replaceIdentifiants(machine, request.getIdentifiants(), Roles.isSuperAdmin(user.getRole()));
     }
 
-    private void replaceIdentifiants(MachineInformatique machine, List<MachineIdentifiantDto> dtos) {
+    private void replaceIdentifiants(
+            MachineInformatique machine, List<MachineIdentifiantDto> dtos, boolean superAdmin) {
+        Map<Long, String> existingSecrets = new HashMap<>();
+        if (machine.getIdentifiants() != null) {
+            for (MachineIdentifiant existing : machine.getIdentifiants()) {
+                if (existing.getId() != null) {
+                    existingSecrets.put(existing.getId(), existing.getMotDePasseChiffre());
+                }
+            }
+        }
         if (machine.getIdentifiants() == null) {
             machine.setIdentifiants(new ArrayList<>());
         } else {
@@ -191,6 +240,11 @@ public class MachineInformatiqueService {
             if (empty) {
                 continue;
             }
+            if (!superAdmin && hasText(dto.getMotDePasse())) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Seul un super-administrateur peut enregistrer un mot de passe machine.");
+            }
             String type = dto.getTypeCompte() == null ? "AUTRE" : dto.getTypeCompte().trim().toUpperCase(Locale.ROOT);
             if (!TYPES_COMPTE.contains(type)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
@@ -199,10 +253,24 @@ public class MachineInformatiqueService {
                     .machine(machine)
                     .typeCompte(type)
                     .identifiant(trimToNull(dto.getIdentifiant()))
-                    .motDePasseChiffre(secretCrypto.encrypt(dto.getMotDePasse()))
+                    .motDePasseChiffre(passwordCipher(dto, superAdmin, existingSecrets))
                     .commentaire(trimToNull(dto.getCommentaire()))
                     .build());
         }
+    }
+
+    private String passwordCipher(
+            MachineIdentifiantDto dto, boolean superAdmin, Map<Long, String> existingSecrets) {
+        if (superAdmin) {
+            return secretCrypto.encrypt(dto.getMotDePasse());
+        }
+        if (dto.getId() == null) {
+            return null;
+        }
+        if (!existingSecrets.containsKey(dto.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Identifiant machine inconnu.");
+        }
+        return existingSecrets.get(dto.getId());
     }
 
     private ParcSection resolveSection(ParcInformatique parc, Long sectionId) {
@@ -214,8 +282,7 @@ public class MachineInformatiqueService {
                         "La section n'appartient pas à ce parc."));
     }
 
-    private MachineInformatique requireMachine(String username, Long id) {
-        User user = requireUser(username);
+    private MachineInformatique requireMachine(User user, Long id) {
         ParcInformatique parc = parcService.requireCurrentParc(user);
         MachineInformatique machine = machineRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Machine introuvable"));
@@ -225,7 +292,7 @@ public class MachineInformatiqueService {
         return machine;
     }
 
-    private MachineInformatiqueResponse toResponse(MachineInformatique m) {
+    private MachineInformatiqueResponse toResponse(MachineInformatique m, boolean revealPasswords) {
         Hibernate.initialize(m.getIdentifiants());
         Hibernate.initialize(m.getSection());
         return MachineInformatiqueResponse.builder()
@@ -273,11 +340,22 @@ public class MachineInformatiqueService {
                                 .id(i.getId())
                                 .typeCompte(i.getTypeCompte())
                                 .identifiant(i.getIdentifiant())
-                                .motDePasse(secretCrypto.decrypt(i.getMotDePasseChiffre()))
+                                .motDePasse(revealPasswords ? secretCrypto.decrypt(i.getMotDePasseChiffre()) : null)
+                                .motDePasseDefini(i.getMotDePasseChiffre() != null && !i.getMotDePasseChiffre().isBlank())
                                 .commentaire(i.getCommentaire())
                                 .build())
                         .toList())
                 .build();
+    }
+
+    private static MachineInformatiqueResponse withoutSecrets(MachineInformatiqueResponse response) {
+        if (response.getIdentifiants() != null) {
+            response.getIdentifiants().forEach(identifiant -> {
+                identifiant.setMotDePasse(null);
+                identifiant.setMotDePasseDefini(null);
+            });
+        }
+        return response;
     }
 
     private static boolean matches(MachineInformatique m, String needle) {

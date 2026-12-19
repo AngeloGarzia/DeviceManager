@@ -40,7 +40,7 @@ public class MachineInformatiqueController {
         return ResponseEntity.ok(machineService.list(authentication.getName(), q, sectionId));
     }
 
-    /** Détail, mots de passe en clair. */
+    /** Détail. Les mots de passe ne sont renvoyés qu'au super-administrateur. */
     @GetMapping("/{id}")
     public ResponseEntity<MachineInformatiqueResponse> get(Authentication authentication, @PathVariable Long id) {
         return ResponseEntity.ok(machineService.get(authentication.getName(), id));
