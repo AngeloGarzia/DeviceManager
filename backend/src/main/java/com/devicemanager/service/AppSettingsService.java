@@ -10,8 +10,10 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -88,6 +90,10 @@ public class AppSettingsService {
     public static final String SCHED_TODO_OVERDUE_ENABLED = "SCHED_TODO_OVERDUE_ENABLED";
     public static final String SCHED_TODO_OVERDUE_HOUR = "SCHED_TODO_OVERDUE_HOUR";
     public static final String SCHED_TODO_OVERDUE_MINUTE = "SCHED_TODO_OVERDUE_MINUTE";
+    public static final String SCHED_ACTIVITY_REPORT_ENABLED = "SCHED_ACTIVITY_REPORT_ENABLED";
+    public static final String SCHED_ACTIVITY_REPORT_PERIOD = "SCHED_ACTIVITY_REPORT_PERIOD";
+    public static final String SCHED_ACTIVITY_REPORT_HOUR = "SCHED_ACTIVITY_REPORT_HOUR";
+    public static final String SCHED_ACTIVITY_REPORT_MINUTE = "SCHED_ACTIVITY_REPORT_MINUTE";
 
     public static final List<String> PRIVACY_PUBLIC_KEYS = List.of(
             PRIVACY_EDITOR_LEGAL,
@@ -244,6 +250,15 @@ public class AppSettingsService {
                 "Todos en retard — heure d'envoi (0-23)", SCHED_CATEGORY, false);
         ensure(SCHED_TODO_OVERDUE_MINUTE, "0",
                 "Todos en retard — minute d'envoi (0-59)", SCHED_CATEGORY, false);
+
+        ensure(SCHED_ACTIVITY_REPORT_ENABLED, "true",
+                "Rapport d'activité — activer l'envoi mail", SCHED_CATEGORY, false);
+        ensure(SCHED_ACTIVITY_REPORT_PERIOD, "WEEKLY",
+                "Rapport d'activité — période (DAILY, WEEKLY, MONTHLY)", SCHED_CATEGORY, false);
+        ensure(SCHED_ACTIVITY_REPORT_HOUR, "7",
+                "Rapport d'activité — heure d'envoi (0-23)", SCHED_CATEGORY, false);
+        ensure(SCHED_ACTIVITY_REPORT_MINUTE, "0",
+                "Rapport d'activité — minute d'envoi (0-59)", SCHED_CATEGORY, false);
     }
 
     private void ensurePrivacyDefaults() {
@@ -358,6 +373,9 @@ public class AppSettingsService {
             if (setting.isSecretValue() && (value.isBlank() || "********".equals(value))) {
                 continue;
             }
+            if (SCHED_ACTIVITY_REPORT_PERIOD.equals(entry.getKey())) {
+                value = normalizeActivityReportPeriod(value);
+            }
             setting.setSettingValue(value);
             appSettingRepository.save(setting);
             updated++;
@@ -412,6 +430,16 @@ public class AppSettingsService {
         } catch (NumberFormatException ex) {
             return fallback;
         }
+    }
+
+    private static String normalizeActivityReportPeriod(String value) {
+        String normalized = value == null ? "" : value.trim().toUpperCase();
+        if ("DAILY".equals(normalized) || "WEEKLY".equals(normalized) || "MONTHLY".equals(normalized)) {
+            return normalized;
+        }
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Période du rapport d'activité invalide (DAILY, WEEKLY ou MONTHLY).");
     }
 
     private void ensure(String key, String value, String label, String category, boolean secret) {

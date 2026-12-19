@@ -58,6 +58,7 @@ class MasServiceTest {
     @Mock private CasinoRepository casinoRepository;
     @Mock private SfmRepository sfmRepository;
     @Mock private MissingRegleJeuxTodoService missingRegleJeuxTodoService;
+    @Mock private MasEvenementService masEvenementService;
     @InjectMocks private MasService masService;
 
     private static final String SIG_ADMIN =

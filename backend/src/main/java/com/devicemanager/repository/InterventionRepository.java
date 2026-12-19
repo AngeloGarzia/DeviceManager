@@ -16,6 +16,19 @@ import java.util.Optional;
 public interface InterventionRepository extends JpaRepository<Intervention, Long> {
 
     @Query("""
+            select i from Intervention i
+            left join fetch i.mas
+            where i.atelier.id = :atelierId
+              and i.dateIntervention >= :from
+              and i.dateIntervention < :to
+            order by i.dateIntervention asc, i.id asc
+            """)
+    List<Intervention> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") java.time.LocalDateTime from,
+            @Param("to") java.time.LocalDateTime to);
+
+    @Query("""
             select distinct i from Intervention i
             left join fetch i.lignes l
             left join fetch l.device d

@@ -83,6 +83,7 @@ public class MasService {
     private final CasinoRepository casinoRepository;
     private final SfmRepository sfmRepository;
     private final MissingRegleJeuxTodoService missingRegleJeuxTodoService;
+    private final MasEvenementService masEvenementService;
 
     @Transactional(readOnly = true)
     public List<MasResponse> findAll(String q) {
@@ -431,6 +432,7 @@ public class MasService {
                 saved.getMarque() != null ? saved.getMarque().getLabel() : null,
                 atelier.getId());
         fitService.ensureFitSnapshotForMas(saved);
+        masEvenementService.recordCreation(saved);
         atelierMemoirePublisher.publish("MAS_CREATED",
                 "Nouvelle MAS « " + saved.getNumero() + " »"
                         + (saved.getMarque() != null ? " (" + saved.getMarque().getLabel() + ")" : ""));
@@ -479,6 +481,8 @@ public class MasService {
         fitService.syncEvolvingFieldsOnMasUpdate(saved);
         if (statutChanged) {
             fitService.appendFromMasStatutChange(saved, statut, statutChange);
+            String detail = statutChange.getMotifNatureOperations();
+            masEvenementService.recordStatut(saved, statut, detail);
         }
         missingRegleJeuxTodoService.syncForCurrentAtelier();
         return toResponse(saved);
@@ -539,6 +543,7 @@ public class MasService {
         }
 
         log.info("Bon de destruction associé — MAS id={} file={}", id, original);
+        masEvenementService.recordBonDestruction(saved, original);
         return toResponse(saved);
     }
 

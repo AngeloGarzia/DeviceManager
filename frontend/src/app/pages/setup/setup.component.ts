@@ -97,6 +97,7 @@ export class SetupComponent implements OnInit, OnDestroy {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly testingMail = signal(false);
+  readonly sendingReport = signal(false);
   readonly error = signal<string | null>(null);
   readonly success = signal(false);
   readonly mailTestMessage = signal<string | null>(null);
@@ -722,7 +723,13 @@ export class SetupComponent implements OnInit, OnDestroy {
 
   /** Indique si le paramètre est un booléen (toggle). */
   isBooleanSetting(key: string): boolean {
-    return key === 'MAIL_ENABLED' || key === 'S3_ENABLED' || key === 'AI_ENABLED';
+    return key === 'MAIL_ENABLED' || key === 'S3_ENABLED' || key === 'AI_ENABLED'
+      || key === 'SCHED_ACTIVITY_REPORT_ENABLED';
+  }
+
+  /** Période du rapport d'activité : quotidienne, hebdomadaire ou mensuelle. */
+  isActivityReportPeriodSetting(key: string): boolean {
+    return key === 'SCHED_ACTIVITY_REPORT_PERIOD';
   }
 
   /** Indique si le paramètre correspond au choix du fournisseur IA. */
@@ -1088,6 +1095,35 @@ export class SetupComponent implements OnInit, OnDestroy {
   }
 
   /** Sauvegarde les paramètres puis envoie un e-mail de test. */
+  sendActivityReport(): void {
+    this.sendingReport.set(true);
+    this.error.set(null);
+    this.mailTestMessage.set(null);
+    const values = this.form.getRawValue() as Record<string, string>;
+    this.setupService.update(values).subscribe({
+      next: (data) => {
+        this.settings.set(data);
+        for (const item of data) {
+          this.control(item.key)?.setValue(item.value ?? '', { emitEvent: false });
+        }
+        this.setupService.sendActivityReport().subscribe({
+          next: (res) => {
+            this.sendingReport.set(false);
+            this.mailTestMessage.set(res.message || 'Rapport d\'activité envoyé.');
+          },
+          error: (err) => {
+            this.sendingReport.set(false);
+            this.error.set(apiErrorMessage(err, 'Envoi du rapport d\'activité impossible.'));
+          }
+        });
+      },
+      error: (err) => {
+        this.sendingReport.set(false);
+        this.error.set(apiErrorMessage(err, 'Enregistrement impossible avant l\'envoi du rapport.'));
+      }
+    });
+  }
+
   testMail(): void {
     this.testingMail.set(true);
     this.error.set(null);

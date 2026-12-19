@@ -605,6 +605,19 @@
                         (change)="toggleBoolean(item.key, $event.checked)"
                       />
                     </div>
+                  } @else if (isActivityReportPeriodSetting(item.key)) {
+                    <mat-form-field appearance="outline" class="sm:col-span-2">
+                      <mat-label>{{ item.label }}</mat-label>
+                      <mat-select [formControl]="control(item.key)">
+                        <mat-option value="DAILY">Quotidienne</mat-option>
+                        <mat-option value="WEEKLY">Hebdomadaire</mat-option>
+                        <mat-option value="MONTHLY">Mensuelle</mat-option>
+                      </mat-select>
+                      <mat-hint>
+                        Le rapport reprend la période close précédente et part aux comptes
+                        autorisés à recevoir les mails.
+                      </mat-hint>
+                    </mat-form-field>
                   } @else if (isAiProviderSetting(item.key)) {
                     <mat-form-field appearance="outline" class="sm:col-span-2">
                       <mat-label>{{ item.label }}</mat-label>
@@ -737,6 +750,14 @@
           (click)="testMail()"
         >
           {{ testingMail() ? 'Envoi du test…' : 'Tester l\'e-mail' }}
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="sendingReport() || saving() || settings().length === 0"
+          (click)="sendActivityReport()"
+        >
+          {{ sendingReport() ? 'Envoi du rapport…' : 'Envoyer le rapport d\'activité' }}
         </button>
         <button mat-flat-button color="primary" type="submit" [disabled]="saving() || settings().length === 0">
           {{ saving() ? 'Enregistrement…' : 'Enregistrer les paramètres' }}

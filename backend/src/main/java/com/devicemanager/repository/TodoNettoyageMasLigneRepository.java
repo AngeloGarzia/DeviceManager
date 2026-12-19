@@ -5,12 +5,28 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 public interface TodoNettoyageMasLigneRepository extends JpaRepository<TodoNettoyageMasLigne, Long> {
 
     Optional<TodoNettoyageMasLigne> findByTodoTacheIdAndMasId(Long todoTacheId, Long masId);
+
+    @Query("""
+            SELECT l FROM TodoNettoyageMasLigne l
+            JOIN FETCH l.todoTache t
+            JOIN FETCH l.mas m
+            WHERE t.atelier.id = :atelierId
+              AND l.coche = true
+              AND l.cocheAt >= :from
+              AND l.cocheAt < :to
+            ORDER BY l.cocheAt ASC, l.id ASC
+            """)
+    List<TodoNettoyageMasLigne> findCheckedByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
 
     /**
      * Agrégat par MAS : [masId, max(cocheAt), count].

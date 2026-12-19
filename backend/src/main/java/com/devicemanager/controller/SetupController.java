@@ -1,8 +1,10 @@
 package com.devicemanager.controller;
 
+import com.devicemanager.dto.ActivityReportSendResponse;
 import com.devicemanager.dto.AppSettingResponse;
 import com.devicemanager.dto.AppSettingsUpdateRequest;
 import com.devicemanager.dto.MailTestResponse;
+import com.devicemanager.service.ActivityReportService;
 import com.devicemanager.service.AppSettingsService;
 import com.devicemanager.mail.TransactionalMail;
 import jakarta.validation.Valid;
@@ -25,6 +27,7 @@ public class SetupController {
 
     private final AppSettingsService appSettingsService;
     private final TransactionalMail transactionalMail;
+    private final ActivityReportService activityReportService;
 
     /**
      * Liste tous les paramètres applicatifs (secrets masqués).
@@ -57,5 +60,14 @@ public class SetupController {
     @PostMapping("/mail/test")
     public ResponseEntity<MailTestResponse> testMail() {
         return ResponseEntity.ok(transactionalMail.sendSmtpTest());
+    }
+
+    /**
+     * Envoie le rapport d'activité de la dernière période close
+     * aux comptes autorisés à recevoir les mails.
+     */
+    @PostMapping("/activity-report/send")
+    public ResponseEntity<ActivityReportSendResponse> sendActivityReport() {
+        return ResponseEntity.ok(activityReportService.sendLastClosedPeriod());
     }
 }

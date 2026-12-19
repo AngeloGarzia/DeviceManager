@@ -16,6 +16,21 @@ import java.util.Optional;
  */
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
+    @Query("""
+            select c from Commande c
+            where c.atelier.id = :atelierId
+              and (
+                    (c.dateDemande >= :from and c.dateDemande < :to)
+                 or (c.dateValidation is not null and c.dateValidation >= :from and c.dateValidation < :to)
+                 or (c.dateReception is not null and c.dateReception >= :from and c.dateReception < :to)
+              )
+            order by c.dateDemande asc, c.id asc
+            """)
+    List<Commande> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") java.time.LocalDateTime from,
+            @Param("to") java.time.LocalDateTime to);
+
     /**
      * Liste les commandes d'un atelier avec lignes, pièces, SFM, MAS et technicien pré-chargés.
      *

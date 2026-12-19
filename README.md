@@ -22,7 +22,7 @@ DeviceManager/
 └── docker-compose.yml
 ```
 
-Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V45**).
+Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V46**).
 
 ---
 
@@ -44,7 +44,7 @@ Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V45**).
 
 | Rôle | Capacités |
 |------|-----------|
-| **ADMIN** | Accès métier complet sur les ateliers de son **groupe** ; sélecteur Casino → Atelier ; **Comptes** ; **Paramètres** (Setup) ; validation / réception / suppression des commandes ; association devis ; alertes prix |
+| **ADMIN** | Accès métier complet sur les ateliers de son **groupe** ; sélecteur Casino → Atelier ; **Comptes** ; **Paramètres** (organisation) ; validation / réception / suppression des commandes ; association devis ; alertes prix. Case **Recevoir les mails d'alerte** : le compte reçoit aussi le rapport d'activité |
 | **TECHNICIEN** | Accès métier (pièces, MAS, SFM, bons, interventions techniques, FIT, visites quadri, commandes en création/consultation, timeline, IA si activée) ; atelier **figé** (préféré) ; pas d’admin ni de validation/réception commande |
 
 ---
@@ -94,6 +94,9 @@ Après association d’un devis à une commande validée/reçue : revue IA des d
 | Intervention technique | Bon / Commande | Sélecteurs filtrés sur les MAS choisies |
 | Après IT | Bon ou ligne FIT | Modale post-enregistrement |
 | Commande | Devis | Upload PDF/image (admin) + analyse IA |
+
+### Rapport d’activité
+Paramètres → **Rappels planifiés** : période **quotidienne**, **hebdomadaire** ou **mensuelle**. Le rapport couvre la période close précédente et liste interventions, bons, arrêts de maintenance, visites quadritrimestrielles, inscriptions FIT, nettoyages, créations / remises en service de MAS, mises en réserve, ventes, destructions, commandes, stock et tâches. Il est envoyé par e-mail, casino par casino, aux comptes ADMIN / SUPER_ADMIN dont la case **Recevoir les mails d'alerte** est cochée. Le super-admin peut aussi l’envoyer tout de suite depuis Paramètres.
 
 ### Statut MAS
 

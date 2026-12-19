@@ -38,6 +38,21 @@ public interface TodoTacheRepository extends JpaRepository<TodoTache, Long> {
             """)
     Optional<TodoTache> findByIdAndAtelierId(@Param("id") Long id, @Param("atelierId") Long atelierId);
 
+    @Query("""
+            SELECT t FROM TodoTache t
+            LEFT JOIN FETCH t.mas
+            WHERE t.atelier.id = :atelierId
+              AND (
+                    (t.createdAt >= :from AND t.createdAt < :to)
+                 OR (t.completedAt IS NOT NULL AND t.completedAt >= :from AND t.completedAt < :to)
+              )
+            ORDER BY t.createdAt ASC, t.id ASC
+            """)
+    List<TodoTache> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
+
     long countByAtelierIdAndStatutIn(Long atelierId, Collection<TodoTacheStatut> statuts);
 
     @Query("""

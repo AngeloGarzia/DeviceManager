@@ -88,6 +88,19 @@ public interface InterventionTechniqueRepository extends JpaRepository<Intervent
             @Param("visiteGroupeId") String visiteGroupeId,
             @Param("atelierId") Long atelierId);
 
+    @Query("""
+            select distinct i from InterventionTechnique i
+            join fetch i.mas m
+            where i.atelier.id = :atelierId
+              and i.dateIntervention >= :from
+              and i.dateIntervention < :to
+            order by i.dateIntervention asc, i.id asc
+            """)
+    List<InterventionTechnique> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") java.time.LocalDateTime from,
+            @Param("to") java.time.LocalDateTime to);
+
     long countByAtelierId(Long atelierId);
 
     @Query("""

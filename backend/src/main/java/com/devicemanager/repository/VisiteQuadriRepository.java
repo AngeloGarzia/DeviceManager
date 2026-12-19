@@ -50,4 +50,18 @@ public interface VisiteQuadriRepository extends JpaRepository<VisiteQuadritrimes
             @Param("atelierId") Long atelierId,
             @Param("sfmId") Long sfmId,
             @Param("marqueId") Long marqueId);
+
+    @Query("""
+            SELECT v FROM VisiteQuadritrimestrelle v
+            JOIN FETCH v.sfm
+            JOIN FETCH v.marque
+            WHERE v.atelier.id = :atelierId
+              AND v.dateVisite >= :from
+              AND v.dateVisite <= :to
+            ORDER BY v.dateVisite ASC, v.id ASC
+            """)
+    List<VisiteQuadritrimestrelle> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 }

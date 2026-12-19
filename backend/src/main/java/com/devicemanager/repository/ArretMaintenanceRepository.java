@@ -58,4 +58,19 @@ public interface ArretMaintenanceRepository extends JpaRepository<ArretMaintenan
             """)
     List<ArretMaintenance> findStaleOpenAcrossAteliers(
             @Param("cutoff") java.time.LocalDateTime cutoff);
+
+    @Query("""
+            select a from ArretMaintenance a
+            join fetch a.mas m
+            where a.atelier.id = :atelierId
+              and (
+                    (a.dateHeureArret >= :from and a.dateHeureArret < :to)
+                 or (a.dateHeureReprise is not null and a.dateHeureReprise >= :from and a.dateHeureReprise < :to)
+              )
+            order by a.dateHeureArret asc, a.id asc
+            """)
+    List<ArretMaintenance> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") java.time.LocalDateTime from,
+            @Param("to") java.time.LocalDateTime to);
 }

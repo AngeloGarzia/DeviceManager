@@ -39,6 +39,18 @@ public interface StockMouvementRepository extends JpaRepository<StockMouvement, 
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to);
 
+    @Query("""
+            select m from StockMouvement m
+            where m.atelier.id = :atelierId
+              and m.createdAt >= :from
+              and m.createdAt < :to
+            order by m.createdAt asc, m.id asc
+            """)
+    List<StockMouvement> findByAtelierBetween(
+            @Param("atelierId") Long atelierId,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
+
     List<StockMouvement> findByDeviceId(Long deviceId);
 
     long countByDeviceId(Long deviceId);

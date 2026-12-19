@@ -10,6 +10,14 @@ export interface MailTestResponse {
   to?: string;
 }
 
+export interface ActivityReportSendResponse {
+  periodKey: string;
+  periodLabel: string;
+  casinoCount: number;
+  mailCount: number;
+  message: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SetupService {
   private readonly base = `${environment.apiUrl}/api/setup`;
@@ -26,5 +34,9 @@ export class SetupService {
 
   testMail(): Observable<MailTestResponse> {
     return this.http.post<MailTestResponse>(`${this.base}/mail/test`, {});
+  }
+
+  sendActivityReport(): Observable<ActivityReportSendResponse> {
+    return this.http.post<ActivityReportSendResponse>(`${this.base}/activity-report/send`, {});
   }
 }
