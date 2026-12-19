@@ -2,7 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { DenoOption, Mas, MasForm, MarqueMasOption, RegleJeuxOption } from '../models/models';
+import {
+  DenoOption,
+  Mas,
+  MasForm,
+  MarqueMasOption,
+  RegleJeuxCompressionApplyResponse,
+  RegleJeuxCompressionScanResponse,
+  RegleJeuxOption
+} from '../models/models';
 
 export interface AiRegleJeuxScanResponse {
   enabled: boolean;
@@ -52,6 +60,14 @@ export class MasService {
     const form = new FormData();
     form.append('file', file, file.name);
     return this.http.post<AiRegleJeuxScanResponse>(`${this.base}/regles-jeux/analyze`, form);
+  }
+
+  scanRegleJeuxCompression(): Observable<RegleJeuxCompressionScanResponse> {
+    return this.http.post<RegleJeuxCompressionScanResponse>(`${this.base}/regles-jeux/compression-scan`, {});
+  }
+
+  compressRegleJeuxDocuments(): Observable<RegleJeuxCompressionApplyResponse> {
+    return this.http.post<RegleJeuxCompressionApplyResponse>(`${this.base}/regles-jeux/compression`, {});
   }
 
   createRegleJeux(label: string, file: File, description?: string | null): Observable<RegleJeuxOption> {

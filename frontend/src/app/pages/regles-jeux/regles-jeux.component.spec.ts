@@ -32,4 +32,37 @@ describe('ReglesJeuxComponent', () => {
     expect(component.filteredItems().length).toBe(1);
     expect(component.filteredItems()[0].label).toBe('Book of Ra');
   });
+
+  it('scans stored rule PDFs for compression', () => {
+    fixture.detectChanges();
+    http.expectOne('/api/mas/regles-jeux').flush([
+      { id: 1, label: 'Book of Ra', masCount: 0 }
+    ]);
+    http.expectOne('/api/mas').flush([]);
+
+    component.scanCompression();
+    const scan = http.expectOne('/api/mas/regles-jeux/compression-scan');
+    expect(scan.request.method).toBe('POST');
+    scan.flush({
+      scanned: 1,
+      compressibleCount: 1,
+      currentTotalBytes: 40000,
+      estimatedTotalBytes: 20000,
+      estimatedSavingsBytes: 20000,
+      items: [{
+        id: 1,
+        label: 'Book of Ra',
+        originalBytes: 40000,
+        compressedBytes: 20000,
+        savingsBytes: 20000,
+        savingsPercent: 50,
+        compressible: true,
+        status: 'COMPRESSIBLE',
+        detail: 'Compression possible'
+      }]
+    });
+
+    expect(component.compressionScan()?.compressibleCount).toBe(1);
+    expect(component.formatBytes(20000)).toBe('19.5 Ko');
+  });
 });

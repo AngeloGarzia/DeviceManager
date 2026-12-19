@@ -11,7 +11,10 @@ import com.devicemanager.dto.RegleJeuxMasLinkRequest;
 import com.devicemanager.dto.RegleJeuxRequest;
 import com.devicemanager.dto.RegleJeuxResponse;
 import com.devicemanager.dto.AiRegleJeuxScanResponse;
+import com.devicemanager.dto.RegleJeuxCompressionApplyResponse;
+import com.devicemanager.dto.RegleJeuxCompressionScanResponse;
 import com.devicemanager.service.MasService;
+import com.devicemanager.service.RegleJeuxCompressionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -34,6 +37,7 @@ import java.util.List;
 public class MasController {
 
     private final MasService masService;
+    private final RegleJeuxCompressionService regleJeuxCompressionService;
 
     /**
      * Liste les MAS de l'atelier courant, avec recherche optionnelle.
@@ -111,6 +115,22 @@ public class MasController {
     public ResponseEntity<AiRegleJeuxScanResponse> analyzeRegleJeux(
             @RequestPart("file") MultipartFile file) {
         return ResponseEntity.ok(masService.analyzeRegleJeuxPdf(file));
+    }
+
+    /**
+     * Scanne chaque règle et indique si son PDF peut être compressé.
+     */
+    @PostMapping("/regles-jeux/compression-scan")
+    public ResponseEntity<RegleJeuxCompressionScanResponse> scanRegleJeuxCompression() {
+        return ResponseEntity.ok(regleJeuxCompressionService.scan());
+    }
+
+    /**
+     * Compresse et réenregistre les PDF de règles pour lesquels un gain a été confirmé.
+     */
+    @PostMapping("/regles-jeux/compression")
+    public ResponseEntity<RegleJeuxCompressionApplyResponse> compressRegleJeuxDocuments() {
+        return ResponseEntity.ok(regleJeuxCompressionService.compressEligible());
     }
 
     /**

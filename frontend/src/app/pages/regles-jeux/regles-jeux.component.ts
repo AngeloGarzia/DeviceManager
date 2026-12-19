@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { Mas, RegleJeuxOption } from '../../models/models';
+import { Mas, RegleJeuxCompressionScanResponse, RegleJeuxOption } from '../../models/models';
 import { MasService } from '../../services/mas.service';
 import { apiErrorMessage } from '../../shared/api-error';
 import { isPdfOrImageFile, PDF_OR_IMAGE_ACCEPT } from '../../shared/document-upload';
@@ -58,6 +58,9 @@ export class ReglesJeuxComponent implements OnInit {
   });
   readonly loading = signal(false);
   readonly saving = signal(false);
+  readonly scanningCompression = signal(false);
+  readonly compressing = signal(false);
+  readonly compressionScan = signal<RegleJeuxCompressionScanResponse | null>(null);
   readonly error = signal<string | null>(null);
   readonly success = signal<string | null>(null);
   readonly editingId = signal<number | null>(null);
@@ -112,6 +115,98 @@ export class ReglesJeuxComponent implements OnInit {
         this.error.set(apiErrorMessage(err, 'Impossible de charger les règles de jeux.'));
       }
     });
+  }
+
+  scanCompression(): void {
+    if (this.scanningCompression() || this.compressing()) {
+      return;
+    }
+    this.scanningCompression.set(true);
+    this.error.set(null);
+    this.success.set(null);
+    this.masService.scanRegleJeuxCompression().subscribe({
+      next: (scan) => {
+        this.compressionScan.set(scan);
+        this.scanningCompression.set(false);
+        if (scan.compressibleCount === 0) {
+          this.success.set('Aucun PDF de règle ne peut être réduit davantage.');
+        } else {
+          this.success.set(
+            `${scan.compressibleCount} PDF peuvent être compressés, soit environ ${this.formatBytes(scan.estimatedSavingsBytes)}.`
+          );
+        }
+      },
+      error: (err) => {
+        this.scanningCompression.set(false);
+        this.error.set(apiErrorMessage(err, 'Analyse de compression impossible.'));
+      }
+    });
+  }
+
+  compressEligibleDocuments(): void {
+    const scan = this.compressionScan();
+    if (!scan || scan.compressibleCount === 0 || this.compressing() || this.scanningCompression()) {
+      return;
+    }
+    const confirmed = confirm(
+      `Compresser ${scan.compressibleCount} PDF de règles ? Les fichiers enregistrés seront remplacés par une version plus légère.`
+    );
+    if (!confirmed) {
+      return;
+    }
+    this.compressing.set(true);
+    this.error.set(null);
+    this.success.set(null);
+    this.masService.compressRegleJeuxDocuments().subscribe({
+      next: (result) => {
+        this.compressing.set(false);
+        this.success.set(
+          result.compressedCount === 0
+            ? 'Aucun PDF n’a été compressé.'
+            : `${result.compressedCount} PDF compressé(s), ${this.formatBytes(result.savedBytes)} gagnés.`
+        );
+        this.reload();
+        this.scanCompression();
+      },
+      error: (err) => {
+        this.compressing.set(false);
+        this.error.set(apiErrorMessage(err, 'Compression des PDF impossible.'));
+      }
+    });
+  }
+
+  formatBytes(bytes: number | null | undefined): string {
+    if (bytes == null || Number.isNaN(bytes)) {
+      return '—';
+    }
+    if (bytes < 1024) {
+      return `${bytes} o`;
+    }
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} Ko`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+  }
+
+  compressionStatusLabel(status: string): string {
+    switch (status) {
+      case 'COMPRESSIBLE':
+        return 'Compression possible';
+      case 'ALREADY_COMPACT':
+        return 'Déjà compact';
+      case 'NOT_PDF':
+        return 'Image';
+      case 'MISSING':
+        return 'Fichier absent';
+      case 'UNREADABLE':
+        return 'Illisible';
+      case 'PROTECTED':
+        return 'Protégé';
+      case 'APPLIED':
+        return 'Compressé';
+      default:
+        return status;
+    }
   }
 
   openCreate(): void {

@@ -177,6 +177,36 @@ export interface RegleJeuxOption {
   masses?: RegleJeuxMasSummary[];
 }
 
+export interface RegleJeuxCompressionItem {
+  id: number;
+  label: string;
+  originalName?: string | null;
+  contentType?: string | null;
+  originalBytes?: number | null;
+  compressedBytes?: number | null;
+  savingsBytes?: number | null;
+  savingsPercent?: number | null;
+  compressible: boolean;
+  status: string;
+  detail?: string | null;
+}
+
+export interface RegleJeuxCompressionScanResponse {
+  scanned: number;
+  compressibleCount: number;
+  currentTotalBytes: number;
+  estimatedTotalBytes: number;
+  estimatedSavingsBytes: number;
+  items: RegleJeuxCompressionItem[];
+}
+
+export interface RegleJeuxCompressionApplyResponse {
+  compressedCount: number;
+  skippedCount: number;
+  savedBytes: number;
+  items: RegleJeuxCompressionItem[];
+}
+
 export interface Sfm {
   id: number;
   nom: string;
