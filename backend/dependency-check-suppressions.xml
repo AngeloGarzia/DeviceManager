@@ -90,6 +90,21 @@
         <cve>CVE-2026-47841</cve>
     </suppress>
 
+    <!-- DOMPurify embarqué dans swagger-ui : SAFE_FOR_TEMPLATES non activé. -->
+    <suppress>
+        <notes><![CDATA[
+            CVE-2026-144292 et CVE-2026-140391 : contournement de SAFE_FOR_TEMPLATES dans DOMPurify < 3.5.0.
+            swagger-ui 5.36.0 (springdoc 3.3.0, dernière version publiée) embarque DOMPurify 3.4.17.
+            Swagger UI appelle sanitize() sans SAFE_FOR_TEMPLATES ; le défaut reste false.
+            Le sanitizer interdit aussi la balise form, vecteur du contournement.
+            Aucune release swagger-ui ne fournit encore DOMPurify 3.5.0 (correctif fusionné, non publié).
+            À retirer dès qu'org.webjars:swagger-ui embarque DOMPurify >= 3.5.0.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.17$</packageUrl>
+        <cve>CVE-2026-144292</cve>
+        <cve>CVE-2026-140391</cve>
+    </suppress>
+
     <!-- Spring AI ONNX cache local — non utilisé (OpenAI / Gemini HTTP). -->
     <suppress>
         <notes><![CDATA[

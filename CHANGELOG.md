@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Drop CORS wildcard `*.onrender.com`; replace `xlsx` with `exceljs`.
 - Login rate limit; access + refresh JWT (HttpOnly cookie); HTTP security headers; upload magic-byte checks.
 - CI: ESLint, OWASP Dependency-Check, Trivy image scan, prod smoke + GitHub Environment; OpenAPI/springdoc; Playwright scaffold; Testcontainers IT; semver changelog.
+- OWASP : suppression temporaire de CVE-2026-144292 et CVE-2026-140391 sur DOMPurify 3.4.17 embarqué dans swagger-ui 5.36.0, tant que Swagger UI n'active pas `SAFE_FOR_TEMPLATES` et qu'aucune release corrigée n'est publiée.
 
 ## [1.0.0] - 2026-01-01
 
