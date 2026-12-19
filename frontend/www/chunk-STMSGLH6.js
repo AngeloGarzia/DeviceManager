@@ -1,0 +1,1 @@
+import{a}from"./chunk-YNZKEMBC.js";import"./chunk-D4RZBZEM.js";import"./chunk-PRBWR6WS.js";import"./chunk-VDAUUIGD.js";import"./chunk-HATCQXHO.js";import"./chunk-C45JRBE2.js";import"./chunk-Y6PKIYFZ.js";export{a as PrivacyComponent};
