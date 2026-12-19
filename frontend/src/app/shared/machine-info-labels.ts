@@ -174,7 +174,9 @@ export const MACHINE_OS_ARCHITECTURE_OPTIONS: string[] = [
   '64 bits, ARM64'
 ];
 
-export function uniqueMachineSuggestions(...lists: readonly (string | null | undefined)[][]): string[] {
+export function uniqueMachineSuggestions(
+  ...lists: readonly (readonly (string | null | undefined)[])[]
+): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const list of lists) {
