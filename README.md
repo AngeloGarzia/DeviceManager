@@ -1,8 +1,8 @@
 # DeviceManager
 
-Application **mobile-first** de gestion d’atelier casino : inventaire des **pièces détachées**, suivi des **machines à sous (MAS)**, demandes de commande auprès des **SFM**, **bons d’intervention**, **interventions techniques**, fiches **FIT**, **visites quadritrimestrielles** SFM × marque, historique de **prix** (devis / IA) et assistant **IA**.
+Application **mobile-first** de gestion d’atelier casino : inventaire des **pièces détachées**, suivi des **machines à sous (MAS)**, **parc informatique** Windows du casino, demandes de commande auprès des **SFM**, **bons d’intervention**, **interventions techniques**, fiches **FIT**, **visites quadritrimestrielles** SFM × marque, historique de **prix** (devis / IA) et assistant **IA**.
 
-Chaque utilisateur travaille dans le périmètre d’un **atelier** (multi-tenant : Groupe → Casino → Atelier).
+Chaque utilisateur travaille dans le périmètre d’un **atelier** (multi-tenant : Groupe → Casino → Atelier). Chaque casino possède aussi **un parc informatique** (machines Windows, sections, identifiants).
 
 Version applicative : **1.1.0** (alignée `package.json` racine / `backend/pom.xml`).
 
@@ -22,7 +22,7 @@ DeviceManager/
 └── docker-compose.yml
 ```
 
-Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V22**).
+Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V45**).
 
 ---
 
@@ -51,7 +51,7 @@ Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V22**).
 
 ## Multi-atelier
 
-- Hiérarchie : **Groupe → Casino → Atelier**.
+- Hiérarchie : **Groupe → Casino → Atelier**, avec **un parc informatique par casino**.
 - Le front envoie l’en-tête **`X-Atelier-Id`** sur les appels authentifiés.
 - Admin : peut changer d’atelier (même groupe) ; le préféré est mémorisé.
 - Technicien : uniquement son atelier préféré (sélecteur en lecture seule).
@@ -60,6 +60,9 @@ Migrations Flyway : `backend/src/main/resources/db/migration/` (**V1 → V22**).
 ---
 
 ## Concepts métier
+
+### Parc informatique
+Chaque casino a **un seul** parc, parallèle à ses ateliers (nom, coordonnées, responsables, activation). Le parc peut être découpé en **sections** (restaurant, bureau…). Une **machine** appartient à un seul parc, éventuellement à une section. Les fiches reprennent les **informations système Windows** et les **mots de passe en clair** à l’écran pour les comptes authentifiés (stockage chiffré en base). Accès : menu **Parc**.
 
 ### Bon d’intervention
 Consommation de **pièces détachées** (décrémente le stock). Créé via **Utiliser une pièce détachée**. Numérotation : `BI-{atelier}-{année}-#####`. MAS optionnelle ; option **Associer à la FIT** (+ signatures).

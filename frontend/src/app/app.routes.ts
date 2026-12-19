@@ -251,6 +251,34 @@ export const routes: Routes = [
           import('./pages/user-form/user-form.component').then((m) => m.UserFormComponent)
       },
       {
+        path: 'parc',
+        loadComponent: () =>
+          import('./pages/parc-informatique/parc-informatique.component').then(
+            (m) => m.ParcInformatiqueComponent
+          )
+      },
+      {
+        path: 'parc/machines/new',
+        loadComponent: () =>
+          import('./pages/machine-info-form/machine-info-form.component').then(
+            (m) => m.MachineInfoFormComponent
+          )
+      },
+      {
+        path: 'parc/machines/:id/edit',
+        loadComponent: () =>
+          import('./pages/machine-info-form/machine-info-form.component').then(
+            (m) => m.MachineInfoFormComponent
+          )
+      },
+      {
+        path: 'parc/machines/:id',
+        loadComponent: () =>
+          import('./pages/machine-info-detail/machine-info-detail.component').then(
+            (m) => m.MachineInfoDetailComponent
+          )
+      },
+      {
         path: 'setup',
         loadComponent: () => import('./pages/setup/setup.component').then((m) => m.SetupComponent)
       },

@@ -3,7 +3,7 @@
     <h1 class="page-title">Paramètres</h1>
     <p class="page-subtitle">
       @if (auth.isAdmin()) {
-        Caméra, organisation (casino → atelier) et configuration applicative
+        Caméra, organisation (casino → atelier / parc informatique) et configuration applicative
       } @else {
         Préférences caméra utilisées lors de la création de pièces
       }
@@ -122,7 +122,7 @@
       <div class="min-w-0 text-left">
         <h2 class="m-0 text-base font-semibold text-ink">Atelier par Casino</h2>
         <p class="mt-0.5 text-sm text-ink-soft">
-          Une tuile par casino — ateliers et paramètres en popup.
+          Une tuile par casino — ateliers, parc informatique et paramètres en popup.
         </p>
       </div>
       <mat-icon>{{ isTileOpen('ateliers') ? 'expand_less' : 'expand_more' }}</mat-icon>
@@ -183,6 +183,7 @@
                     </div>
                     <p class="mt-0.5 text-xs text-ink-soft">
                       {{ group.ateliers.length }} atelier{{ group.ateliers.length > 1 ? 's' : '' }}
+                      · 1 parc informatique
                     </p>
                   </div>
                   <mat-icon>{{ isTileOpen(casinoAtelierTileId(group.casino.id)) ? 'expand_less' : 'expand_more' }}</mat-icon>
@@ -202,6 +203,10 @@
                         Nouvel atelier
                       </button>
                     </div>
+                    <p class="mb-3 text-sm text-ink-soft">
+                      Le parc informatique de ce casino se gère depuis le menu Parc
+                      (sections, machines Windows, identifiants).
+                    </p>
                     @if (group.ateliers.length === 0) {
                       <p class="m-0 text-sm text-ink-soft">Aucun atelier dans ce casino.</p>
                     } @else {

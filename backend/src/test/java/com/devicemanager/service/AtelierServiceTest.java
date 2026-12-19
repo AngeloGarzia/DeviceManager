@@ -57,6 +57,8 @@ class AtelierServiceTest {
     @Mock private InterventionRepository interventionRepository;
     @Mock private InterventionTechniqueRepository interventionTechniqueRepository;
     @Mock private FitRepository fitRepository;
+    @Mock private com.devicemanager.repository.ParcInformatiqueRepository parcInformatiqueRepository;
+    @Mock private com.devicemanager.repository.MachineInformatiqueRepository machineInformatiqueRepository;
     @InjectMocks private AtelierService atelierService;
 
     @AfterEach

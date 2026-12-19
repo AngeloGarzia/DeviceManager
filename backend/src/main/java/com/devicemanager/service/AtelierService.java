@@ -12,6 +12,7 @@ import com.devicemanager.dto.coordonnees.ReseauSocialDto;
 import com.devicemanager.dto.coordonnees.TelephoneCoordDto;
 import com.devicemanager.entity.Atelier;
 import com.devicemanager.entity.Casino;
+import com.devicemanager.entity.ParcInformatique;
 import com.devicemanager.entity.User;
 import com.devicemanager.entity.coordonnees.AdressePostale;
 import com.devicemanager.entity.coordonnees.Coordonnees;
@@ -26,7 +27,9 @@ import com.devicemanager.repository.DeviceRepository;
 import com.devicemanager.repository.FitRepository;
 import com.devicemanager.repository.InterventionRepository;
 import com.devicemanager.repository.InterventionTechniqueRepository;
+import com.devicemanager.repository.MachineInformatiqueRepository;
 import com.devicemanager.repository.MasRepository;
+import com.devicemanager.repository.ParcInformatiqueRepository;
 import com.devicemanager.repository.SfmRepository;
 import com.devicemanager.repository.UserRepository;
 import com.devicemanager.security.Roles;
@@ -69,6 +72,8 @@ public class AtelierService {
     private final InterventionRepository interventionRepository;
     private final InterventionTechniqueRepository interventionTechniqueRepository;
     private final FitRepository fitRepository;
+    private final ParcInformatiqueRepository parcInformatiqueRepository;
+    private final MachineInformatiqueRepository machineInformatiqueRepository;
 
     /**
      * Liste les ateliers accessibles à un utilisateur selon son rôle et son groupe.
@@ -164,6 +169,11 @@ public class AtelierService {
                 .groupe(user.getGroupe())
                 .utilise(true)
                 .build());
+        parcInformatiqueRepository.saveAndFlush(ParcInformatique.builder()
+                .nom("Parc informatique — " + saved.getNom())
+                .casino(saved)
+                .utilise(true)
+                .build());
         log.info("Création en base — Casino id={} nom={} groupe={} par={}",
                 saved.getId(), saved.getNom(), user.getGroupe().getNom(), username);
         return toCasinoSummary(saved);
@@ -215,6 +225,7 @@ public class AtelierService {
         casino.setUtilise(utilise);
         if (!utilise) {
             int deactivated = atelierRepository.updateUtiliseByCasinoId(id, false);
+            parcInformatiqueRepository.updateUtiliseByCasinoId(id, false);
             log.info("Désactivation casino id={} nom={} — {} atelier(s) désactivés par={}",
                     id, casino.getNom(), deactivated, username);
         } else {
@@ -239,6 +250,14 @@ public class AtelierService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Impossible de supprimer : ce casino possède encore " + ateliers + " atelier(s).");
         }
+        parcInformatiqueRepository.findByCasinoId(id).ifPresent(parc -> {
+            long machines = machineInformatiqueRepository.countByParcId(parc.getId());
+            if (machines > 0) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Impossible de supprimer : le parc informatique contient encore " + machines + " machine(s).");
+            }
+            parcInformatiqueRepository.delete(parc);
+        });
         String nom = casino.getNom();
         casinoRepository.delete(casino);
         casinoRepository.flush();

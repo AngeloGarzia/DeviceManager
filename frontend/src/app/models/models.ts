@@ -896,3 +896,135 @@ export interface TodoWeekCalendar {
   days: TodoWeekCalendarDay[];
 }
 
+export interface ParcSection {
+  id: number;
+  nom: string;
+  machineCount: number;
+}
+
+export interface ParcInformatiqueSummary {
+  id: number;
+  nom: string;
+  casinoId: number;
+  casinoNom: string;
+  groupeId: number;
+  groupeNom: string;
+  label: string;
+  coordonnees?: Coordonnees;
+  responsables?: AtelierResponsable[];
+  sections?: ParcSection[];
+  utilise?: boolean;
+  machineCount?: number;
+}
+
+export interface ParcInformatiqueRequest {
+  nom: string;
+  adresse?: AdressePostale;
+  emails?: EmailCoord[];
+  telephones?: TelephoneCoord[];
+  reseauxSociaux?: ReseauSocial[];
+  responsableIds?: number[];
+  utilise?: boolean;
+}
+
+export type MachineStatut = 'EN_SERVICE' | 'STOCK' | 'HS' | 'REFORME';
+
+export type MachineTypeCompte =
+  | 'SESSION_WINDOWS'
+  | 'ADMIN_LOCAL'
+  | 'BIOS'
+  | 'BITLOCKER'
+  | 'WIFI'
+  | 'AUTRE';
+
+export interface MachineIdentifiant {
+  id?: number;
+  typeCompte: MachineTypeCompte | string;
+  identifiant?: string;
+  motDePasse?: string;
+  commentaire?: string;
+}
+
+export interface MachineInformatique {
+  id: number;
+  parcId?: number;
+  sectionId?: number | null;
+  sectionNom?: string | null;
+  nom: string;
+  nomAppareil?: string;
+  fabricant?: string;
+  modele?: string;
+  numeroSerie?: string;
+  typeSysteme?: string;
+  styletTactile?: string;
+  osNom?: string;
+  osVersion?: string;
+  osEdition?: string;
+  osBuild?: string;
+  osArchitecture?: string;
+  dateInstallationOs?: string;
+  productId?: string;
+  proprietaireEnregistre?: string;
+  organisationEnregistree?: string;
+  processeur?: string;
+  ramInstallee?: string;
+  ramUtilisable?: string;
+  carteMereFabricant?: string;
+  carteMereProduit?: string;
+  biosVersion?: string;
+  biosDate?: string;
+  biosMode?: string;
+  gpu?: string;
+  disques?: string;
+  domaineGroupe?: string;
+  adressesMac?: string;
+  adressesIp?: string;
+  utilisateurPrincipal?: string;
+  secureBoot?: string;
+  bitlocker?: string;
+  antivirus?: string;
+  statut?: MachineStatut | string;
+  notes?: string;
+  identifiants?: MachineIdentifiant[];
+}
+
+export interface MachineInformatiqueRequest {
+  nom: string;
+  sectionId?: number | null;
+  nomAppareil?: string;
+  fabricant?: string;
+  modele?: string;
+  numeroSerie?: string;
+  typeSysteme?: string;
+  styletTactile?: string;
+  osNom?: string;
+  osVersion?: string;
+  osEdition?: string;
+  osBuild?: string;
+  osArchitecture?: string;
+  dateInstallationOs?: string;
+  productId?: string;
+  proprietaireEnregistre?: string;
+  organisationEnregistree?: string;
+  processeur?: string;
+  ramInstallee?: string;
+  ramUtilisable?: string;
+  carteMereFabricant?: string;
+  carteMereProduit?: string;
+  biosVersion?: string;
+  biosDate?: string;
+  biosMode?: string;
+  gpu?: string;
+  disques?: string;
+  domaineGroupe?: string;
+  adressesMac?: string;
+  adressesIp?: string;
+  utilisateurPrincipal?: string;
+  secureBoot?: string;
+  bitlocker?: string;
+  antivirus?: string;
+  statut?: string;
+  notes?: string;
+  identifiants?: MachineIdentifiant[];
+}
+

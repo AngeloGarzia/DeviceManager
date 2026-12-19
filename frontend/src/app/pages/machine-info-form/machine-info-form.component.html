@@ -1,0 +1,372 @@
+<section class="grid gap-4">
+  <a mat-button routerLink="/parc" class="!justify-self-start !pl-0">
+    <mat-icon>arrow_back</mat-icon> Retour
+  </a>
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="page-title">{{ isEdit ? 'Modifier la machine' : 'Nouvelle machine' }}</h1>
+      <p class="page-subtitle">Informations système Windows, section et mots de passe en clair</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" [disabled]="saving() || loading()" (click)="submit()">
+      Enregistrer
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <div class="flex justify-center py-10"><mat-spinner diameter="36"></mat-spinner></div>
+  } @else {
+    <form class="grid gap-4" [formGroup]="form" (ngSubmit)="submit()">
+      <mat-card class="!rounded-xl !border !border-line !shadow-soft">
+        <mat-card-content class="!pt-5 grid gap-3">
+          <h2 class="m-0 text-base font-semibold">Identification</h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="nom" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Section</mat-label>
+              <mat-select formControlName="sectionId">
+                <mat-option [value]="null">Aucune</mat-option>
+                @for (section of sections(); track section.id) {
+                  <mat-option [value]="section.id">{{ section.nom }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="statut">
+                @for (opt of statutOptions; track opt.value) {
+                  <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nom de l’appareil</mat-label>
+              <input matInput formControlName="nomAppareil" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Fabricant</mat-label>
+              <input
+                matInput
+                formControlName="fabricant"
+                [matAutocomplete]="fabricantAuto"
+                autocomplete="off"
+                placeholder="Dell, HP, Lenovo…"
+              />
+              <mat-autocomplete #fabricantAuto="matAutocomplete">
+                @for (opt of fabricantSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Modèle</mat-label>
+              <input matInput formControlName="modele" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Numéro de série</mat-label>
+              <input matInput formControlName="numeroSerie" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Type de système</mat-label>
+              <input
+                matInput
+                formControlName="typeSysteme"
+                [matAutocomplete]="typeSystemeAuto"
+                autocomplete="off"
+                placeholder="PC à processeur x64…"
+              />
+              <mat-autocomplete #typeSystemeAuto="matAutocomplete">
+                @for (opt of typeSystemeSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Stylet et fonction tactile</mat-label>
+              <input matInput formControlName="styletTactile" />
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl !border !border-line !shadow-soft">
+        <mat-card-content class="!pt-5 grid gap-3">
+          <h2 class="m-0 text-base font-semibold">Système d’exploitation</h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Édition / nom</mat-label>
+              <input
+                matInput
+                formControlName="osNom"
+                [matAutocomplete]="osNomAuto"
+                autocomplete="off"
+                placeholder="Windows 11 Professionnel"
+              />
+              <mat-autocomplete #osNomAuto="matAutocomplete">
+                @for (opt of osNomSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Version</mat-label>
+              <input
+                matInput
+                formControlName="osVersion"
+                [matAutocomplete]="osVersionAuto"
+                autocomplete="off"
+                placeholder="26H2, 25H2…"
+              />
+              <mat-autocomplete #osVersionAuto="matAutocomplete">
+                @for (opt of osVersionSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Édition</mat-label>
+              <input
+                matInput
+                formControlName="osEdition"
+                [matAutocomplete]="osEditionAuto"
+                autocomplete="off"
+                placeholder="Professionnel, Entreprise…"
+              />
+              <mat-autocomplete #osEditionAuto="matAutocomplete">
+                @for (opt of osEditionSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Build</mat-label>
+              <input
+                matInput
+                formControlName="osBuild"
+                [matAutocomplete]="osBuildAuto"
+                autocomplete="off"
+                placeholder="26300.10253…"
+              />
+              <mat-autocomplete #osBuildAuto="matAutocomplete">
+                @for (opt of osBuildSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Architecture</mat-label>
+              <input
+                matInput
+                formControlName="osArchitecture"
+                [matAutocomplete]="osArchitectureAuto"
+                autocomplete="off"
+                placeholder="64 bits, ARM64…"
+              />
+              <mat-autocomplete #osArchitectureAuto="matAutocomplete">
+                @for (opt of osArchitectureSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Date d’installation</mat-label>
+              <input
+                matInput
+                formControlName="dateInstallationOs"
+                [matAutocomplete]="dateInstallationOsAuto"
+                autocomplete="off"
+              />
+              <mat-autocomplete #dateInstallationOsAuto="matAutocomplete">
+                @for (opt of dateInstallationOsSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>ID de produit</mat-label>
+              <input
+                matInput
+                formControlName="productId"
+                [matAutocomplete]="productIdAuto"
+                autocomplete="off"
+              />
+              <mat-autocomplete #productIdAuto="matAutocomplete">
+                @for (opt of productIdSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Propriétaire enregistré</mat-label>
+              <input
+                matInput
+                formControlName="proprietaireEnregistre"
+                [matAutocomplete]="proprietaireAuto"
+                autocomplete="off"
+              />
+              <mat-autocomplete #proprietaireAuto="matAutocomplete">
+                @for (opt of proprietaireSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Organisation enregistrée</mat-label>
+              <input
+                matInput
+                formControlName="organisationEnregistree"
+                [matAutocomplete]="organisationAuto"
+                autocomplete="off"
+              />
+              <mat-autocomplete #organisationAuto="matAutocomplete">
+                @for (opt of organisationSuggestions(); track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl !border !border-line !shadow-soft">
+        <mat-card-content class="!pt-5 grid gap-3">
+          <h2 class="m-0 text-base font-semibold">Matériel</h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sm:col-span-2">
+              <mat-label>Processeur</mat-label>
+              <input matInput formControlName="processeur" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>RAM installée</mat-label>
+              <input matInput formControlName="ramInstallee" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>RAM utilisable</mat-label>
+              <input matInput formControlName="ramUtilisable" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Carte mère — fabricant</mat-label>
+              <input matInput formControlName="carteMereFabricant" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Carte mère — produit</mat-label>
+              <input matInput formControlName="carteMereProduit" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>BIOS — version</mat-label>
+              <input matInput formControlName="biosVersion" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>BIOS — date</mat-label>
+              <input matInput formControlName="biosDate" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Mode BIOS</mat-label>
+              <input matInput formControlName="biosMode" placeholder="UEFI / Legacy" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Carte graphique</mat-label>
+              <input matInput formControlName="gpu" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sm:col-span-2">
+              <mat-label>Disques</mat-label>
+              <textarea matInput rows="2" formControlName="disques"></textarea>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl !border !border-line !shadow-soft">
+        <mat-card-content class="!pt-5 grid gap-3">
+          <h2 class="m-0 text-base font-semibold">Réseau et sécurité</h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Domaine / groupe de travail</mat-label>
+              <input matInput formControlName="domaineGroupe" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Utilisateur principal</mat-label>
+              <input matInput formControlName="utilisateurPrincipal" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Adresses MAC</mat-label>
+              <input matInput formControlName="adressesMac" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Adresses IP</mat-label>
+              <input matInput formControlName="adressesIp" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Secure Boot</mat-label>
+              <input matInput formControlName="secureBoot" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>BitLocker</mat-label>
+              <input matInput formControlName="bitlocker" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Antivirus</mat-label>
+              <input matInput formControlName="antivirus" />
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Notes</mat-label>
+            <textarea matInput rows="3" formControlName="notes"></textarea>
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl !border !border-line !shadow-soft">
+        <mat-card-content class="!pt-5 grid gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="m-0 text-base font-semibold">Identifiants et mots de passe</h2>
+            <button mat-stroked-button type="button" (click)="addIdentifiant()">
+              <mat-icon>add</mat-icon> Ajouter
+            </button>
+          </div>
+          <p class="m-0 text-sm text-ink-soft">Les mots de passe sont affichés en clair pour les utilisateurs connectés.</p>
+          <div formArrayName="identifiants" class="grid gap-3">
+            @for (ctrl of identifiants.controls; track $index; let i = $index) {
+              <div class="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2" [formGroupName]="i">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Type de compte</mat-label>
+                  <mat-select formControlName="typeCompte">
+                    @for (opt of typeCompteOptions; track opt.value) {
+                      <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Identifiant</mat-label>
+                  <input matInput formControlName="identifiant" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Mot de passe</mat-label>
+                  <input matInput formControlName="motDePasse" autocomplete="off" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Commentaire</mat-label>
+                  <input matInput formControlName="commentaire" />
+                </mat-form-field>
+                <button mat-button type="button" class="sm:col-span-2 !justify-self-start" (click)="removeIdentifiant(i)">
+                  Retirer
+                </button>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <div class="flex flex-wrap gap-2">
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Enregistrer</button>
+        <a mat-stroked-button routerLink="/parc">Annuler</a>
+      </div>
+    </form>
+  }
+</section>

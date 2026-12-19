@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Parc informatique par casino (sections, machines Windows, identifiants affichés en clair).
+
 ### Security
 
 - Remove plaintext password remember on the frontend; purge legacy `dm_remember_*` keys.
