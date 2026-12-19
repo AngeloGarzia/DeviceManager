@@ -114,6 +114,10 @@
         <Class name="com.devicemanager.mail.templates.TodoOverdueReminderEmail"/>
         <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
     </Match>
+    <Match>
+        <Class name="com.devicemanager.mail.templates.ParcPublicShareEmail"/>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+    </Match>
 
     <!-- Records Context des templates mail : List.copyOf dans le constructeur compact. -->
     <Match>
